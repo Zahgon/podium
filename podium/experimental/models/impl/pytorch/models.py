@@ -24,7 +24,7 @@ class TorchModel(AbstractSupervisedModel):
 
     @property
     def model(self):
-        return self._model
+        pass
 
     def __call__(self, X):
         """

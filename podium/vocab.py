@@ -42,12 +42,7 @@ def _unique(values: Iterable[T]) -> Iterator[T]:
     -------
         the first occurrence of every value in values, preserving order.
     """
-    seen = set()
-    for element in values:
-        if element in seen:
-            continue
-        seen.add(element)
-        yield element
+    pass
 
 
 class Special(str):
@@ -245,23 +240,23 @@ class Vocab:
 
     @property
     def eager(self) -> bool:
-        return self._eager
+        pass
 
     @property
     def is_finalized(self) -> bool:
-        return self._is_finalized
+        pass
 
     @property
     def specials(self) -> Tuple:
-        return self._specials
+        pass
 
     @property
     def itos(self) -> List[str]:
-        return self._itos
+        pass
 
     @property
     def stoi(self) -> Dict[str, int]:
-        return self._stoi
+        pass
 
     @classmethod
     def from_itos(cls, itos: Iterable[str]):
@@ -273,14 +268,7 @@ class Vocab:
             itos : list | tuple
                 The index-to-string mapping for tokens in the vocabulary
         """
-        specials = tuple(token for token in itos if isinstance(token, Special))
-
-        vocab = cls(specials=specials)
-        vocab._itos = list(itos)
-        vocab._stoi = {v: k for k, v in enumerate(itos)}
-        vocab._is_finalized = True
-
-        return vocab
+        pass
 
     @classmethod
     def from_stoi(cls, stoi: Dict[str, int]):
@@ -292,18 +280,7 @@ class Vocab:
             stoi : dict
                 The string-to-index mapping for the vocabulary
         """
-        specials = tuple(token for token in stoi.keys() if isinstance(token, Special))
-
-        vocab = cls(specials=specials)
-        vocab._stoi = stoi
-        vocab_max_index = max(stoi.values())
-        itos: List[str] = [None] * (vocab_max_index + 1)
-        for token, index in stoi.items():
-            itos[index] = token
-        vocab._itos = itos
-        vocab._is_finalized = True
-
-        return vocab
+        pass
 
     def get_freqs(self) -> Counter_[str]:
         """
@@ -318,12 +295,7 @@ class Vocab:
             If the user stated that he doesn't want to keep frequencies
             and the vocab is finalized.
         """
-        if self.is_finalized and not self._keep_freqs:
-            raise RuntimeError(
-                "User specified that frequencies aren't kept in "
-                "vocabulary but the get_freqs method is called."
-            )
-        return self._freqs
+        pass
 
     def get_padding_index(self) -> int:
         """
@@ -339,9 +311,7 @@ class Vocab:
         ValueError
             If the padding symbol is not present in the vocabulary.
         """
-        if Vocab._pad not in self.stoi:
-            raise ValueError("Padding symbol is not in the vocabulary.")
-        return self.stoi[Vocab._pad]
+        pass
 
     def __iadd__(self, values: Union["Vocab", Iterable[str]]) -> "Vocab":
         """
@@ -554,25 +524,7 @@ class Vocab:
         RuntimeError
             If the vocabulary is not finalized.
         """
-        if not self.is_finalized:
-            raise RuntimeError(
-                "Cannot numericalize if the vocabulary has not been "
-                "finalized because itos and stoi are not yet built."
-            )
-
-        if isinstance(data, str):
-            # Wrap string into list
-            data = [data]
-
-        if Vocab._unk in self.stoi:
-            # If UNK is in the vocabulary, substitute unknown words with its value
-            unk_token = self.stoi[Vocab._unk]
-            return np.array(
-                [self.stoi[token] if token in self.stoi else unk_token for token in data]
-            )
-        else:
-            # If UNK is not in the vocabulary we filter out unknown words
-            return np.array([self.stoi[token] for token in data if token in self.stoi])
+        pass
 
     def reverse_numericalize(
         self, numericalized_data: Iterable[int], include_unk=False
@@ -597,23 +549,7 @@ class Vocab:
         RuntimeError
             If the vocabulary is not finalized.
         """
-        if not self.is_finalized:
-            raise RuntimeError(
-                "Cannot reverse numericalize if the vocabulary has not been "
-                "finalized because itos and stoi are not yet built."
-            )
-
-        if include_unk and Vocab._unk not in self.specials:
-            raise ValueError(
-                "`inluce_unk` is set to True but vocab doesn't have the unknown special token."
-            )
-
-        if include_unk:
-            return [
-                self.itos[i] for i in numericalized_data if self.itos[i] != Vocab._unk
-            ]
-        else:
-            return [self.itos[i] for i in numericalized_data]
+        pass
 
     def __len__(self) -> int:
         """
@@ -645,10 +581,7 @@ class Vocab:
         """
 
         def _get_freqs_or_none(vocab):
-            try:
-                return vocab._freqs
-            except AttributeError:
-                return None
+            pass
 
         if self is other:
             return True

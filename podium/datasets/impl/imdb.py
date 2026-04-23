@@ -175,19 +175,7 @@ class IMDB(Dataset):
         (train_dataset, test_dataset) : (Dataset, Dataset)
             tuple containing train dataset and test dataset
         """
-        data_location = os.path.join(LargeResource.BASE_RESOURCE_DIR, IMDB.DATASET_DIR)
-        if not fields:
-            fields = IMDB.get_default_fields()
-
-        train_dataset = IMDB(
-            dir_path=os.path.join(data_location, IMDB.TRAIN_DIR), fields=fields
-        )
-
-        test_dataset = IMDB(
-            dir_path=os.path.join(data_location, IMDB.TEST_DIR), fields=fields
-        )
-
-        return (train_dataset, test_dataset)
+        pass
 
     @staticmethod
     def get_default_fields():

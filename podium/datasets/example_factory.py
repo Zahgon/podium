@@ -66,7 +66,7 @@ class Example(dict):
         This is a convenience function. Use podium.storage.ExampleFactory
         if performance is important.
         """
-        return ExampleFactory(fields)
+        pass
 
 
 class ExampleFactory:
@@ -291,23 +291,7 @@ class ExampleFactory:
 
     def from_format(self, data, format_tag: Union[ExampleFormat, str]):
 
-        if isinstance(format_tag, ExampleFormat):
-            format_str = format_tag.value
-
-        elif isinstance(format_tag, str):
-            format_str = format_tag.lower()
-
-        else:
-            raise TypeError(
-                "format_tag must be either an ExampleFormat or a string. "
-                f"Passed value is of type : '{type(format_tag).__name__}'"
-            )
-
-        factory_method = FACTORY_METHOD_DICT.get(format_str)
-        if factory_method is None:
-            raise ValueError(f"Unsupported example format: '{format_str}'")
-
-        return factory_method(data, self)
+        pass
 
 
 def tree_to_list(tree):

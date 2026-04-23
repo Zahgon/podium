@@ -66,7 +66,7 @@ def get_tokenizer(tokenizer):
         # closures instead of lambdas because they are serializable
         def spacy_tokenize(string):
             # need to wrap in a function to access .text
-            return [token.text for token in spacy.tokenizer(string)]
+            pass
 
         return spacy_tokenize
 
@@ -74,7 +74,7 @@ def get_tokenizer(tokenizer):
         sep = language_or_sep
 
         def _split(string):
-            return string.split(sep)
+            pass
 
         return _split
 

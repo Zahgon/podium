@@ -209,32 +209,32 @@ class Iterator(IteratorBase):
         """
         The current epoch of the Iterator.
         """
-        return self._epoch
+        pass
 
     @property
     def iterations(self) -> int:
         """
         The number of batches returned so far in the current epoch.
         """
-        return self._iterations
+        pass
 
     @property
     def matrix_class(self):
         """
         The class constructor of the batch matrix.
         """
-        return self._matrix_class
+        pass
 
     @property
     def batch_size(self):
         """
         The batch size of the iterator.
         """
-        return self._batch_size
+        pass
 
     @property
     def sort_key(self):
-        return self._sort_key
+        pass
 
     def reset(self):
         """
@@ -329,59 +329,7 @@ class Iterator(IteratorBase):
 
     def _create_batch(self, dataset: DatasetBase) -> Tuple[NamedTuple, NamedTuple]:
 
-        examples = dataset.examples
-
-        full_batch = Batch()
-
-        for field in dataset.fields:
-            numericalizations = []
-
-            for example in examples:
-                numericalization = field.get_numericalization_for_example(example)
-                numericalizations.append(numericalization)
-
-            # casting to matrix can only be attempted if all values are either
-            # None or np.ndarray
-            possible_cast_to_matrix = all(
-                x is None or isinstance(x, (np.ndarray, int, float))
-                for x in numericalizations
-            )
-
-            if (
-                not possible_cast_to_matrix
-                and not field._disable_batch_matrix
-                and not self._disable_batch_matrix
-                and field.name not in self._numericalization_format_warned_fieldnames
-            ):
-                warnings.warn(
-                    f"The batch for Field '{field.name}' can't be cast to "
-                    f"matrix but `disable_batch_matrix` is set to False."
-                )
-                self._numericalization_format_warned_fieldnames.add(field.name)
-
-            if (
-                len(numericalizations) > 0
-                and not field._disable_batch_matrix
-                and not self._disable_batch_matrix
-                and possible_cast_to_matrix
-            ):
-                batch = Iterator._arrays_to_matrix(
-                    field, numericalizations, self.matrix_class
-                )
-
-            else:
-                batch = numericalizations
-
-            if field.include_lengths:
-                # Include the length of each instance in the Field
-                # along with the numericalization
-                batch_lengths = self.matrix_class(
-                    [len(instance) for instance in numericalizations]
-                )
-                batch = (batch, batch_lengths)
-
-            full_batch[field.name] = batch
-        return full_batch
+        pass
 
     def get_internal_random_state(self):
         """
@@ -402,13 +350,7 @@ class Iterator(IteratorBase):
         RuntimeError
             If ``shuffle=False``.
         """
-
-        if not self._shuffle:
-            raise RuntimeError(
-                "Iterator with `shuffle=False` does not have an internal random state."
-            )
-
-        return self._shuffler.getstate()
+        pass
 
     def set_internal_random_state(self, state):
         """
@@ -424,38 +366,19 @@ class Iterator(IteratorBase):
         RuntimeError
             If ``shuffle=False``.
         """
-
-        if not self._shuffle:
-            raise RuntimeError(
-                "Iterator with `shuffle=False` does not have an internal random state."
-            )
-
-        self._shuffler.setstate(state)
+        pass
 
     @staticmethod
     def _arrays_to_matrix(
         field, arrays: List[np.ndarray], matrix_class: Callable
     ) -> np.ndarray:
-        pad_length = Iterator._get_pad_length(field, arrays)
-        padded_arrays = [field._pad_to_length(a, pad_length) for a in arrays]
-        return matrix_class(padded_arrays)
+        pass
 
     @staticmethod
     def _get_pad_length(field, numericalizations) -> int:
         # the fixed_length attribute of Field has priority over the max length
         # of all the examples in the batch
-        if field._fixed_length is not None:
-            return field._fixed_length
-
-        # if fixed_length is None, then return the maximum length of all the
-        # examples in the batch
-        def numericalization_length(n):
-            if n is None or isinstance(n, (int, float)):
-                return 1
-            else:
-                return len(n)
-
-        return max(map(numericalization_length, numericalizations))
+        pass
 
     def __repr__(self) -> str:
         attrs = {
@@ -766,19 +689,7 @@ class HierarchicalIterator(Iterator):
             truncated to adhere to 'context_max_depth' and 'context_max_length'
             limitations.
         """
-        context_iterator = HierarchicalDataset._get_node_context(
-            node, self._context_max_depth
-        )
-        context = list(context_iterator)
-
-        if self._context_max_length is not None:
-            # if context max size is defined, truncate it
-            context = context[-self._context_max_length :]
-
-        # add the example to the end of its own context
-        context.append(node.example)
-
-        return context
+        pass
 
     def _nodes_to_batch(self, nodes):
         """
@@ -794,22 +705,7 @@ class HierarchicalIterator(Iterator):
         (Batch)
             a Batch instance containing numericalized Field data.
         """
-
-        batch_dict = defaultdict(list)
-
-        for node in nodes:
-            # all examples that make up the current node's context
-            node_context_examples = self._get_node_context(node)
-            node_context_dataset = Dataset(node_context_examples, self._dataset.fields)
-            sub_batch = super()._create_batch(node_context_dataset)
-
-            for key in sub_batch.keys():
-                value = getattr(sub_batch, key)
-                batch_dict[key].append(value)
-
-        batch = Batch(batch_dict)
-
-        return batch
+        pass
 
     def _data(self):
         """Generates a list of Nodes to be used in batch iteration.
@@ -818,17 +714,7 @@ class HierarchicalIterator(Iterator):
         list(Node)
             a list of Nodes
         """
-        dataset_nodes = list(self._dataset._node_iterator())
-
-        if self._shuffle:
-            # shuffle the indices
-            indices = list(range(len(self._dataset)))
-            self._shuffler.shuffle(indices)
-
-            # creates a new list of nodes
-            dataset_nodes = [dataset_nodes[i] for i in indices]
-
-        return dataset_nodes
+        pass
 
     def __iter__(self) -> PythonIterator[Tuple[NamedTuple, NamedTuple]]:
         dataset_nodes = self._data()

@@ -156,18 +156,7 @@ class Pipeline(Experiment):
         ndarray
             Tensor containing the prediction for the example.
         """
-        processed_example = self.prediction_example_factory.from_format(
-            raw_example, self.example_format
-        )
-        ds = Dataset([processed_example], self.feature_fields)
-        prediction = self.predict(ds, **kwargs)
-        # Indexed with 0 to extract the single prediction from the prediction batch
-        prediction = prediction[0]
-        if self.output_transform_fn is not None:
-            return self.output_transform_fn(prediction)
-
-        else:
-            return prediction
+        pass
 
     def partial_fit_raw(
         self,
@@ -199,13 +188,7 @@ class Pipeline(Experiment):
             model. If None, the training_iterator_callable provided in the
             constructor will be used.
         """
-
-        processed_examples = [
-            self.training_example_factory.from_format(ex, self.example_format)
-            for ex in examples
-        ]
-        ds = Dataset(processed_examples, self.all_fields)
-        self.partial_fit(dataset=ds, trainer_kwargs=trainer_kwargs, trainer=trainer)
+        pass
 
     def fit_raw(
         self,
@@ -251,25 +234,14 @@ class Pipeline(Experiment):
             model. If None, the training_iterator_callable provided in the
             constructor will be used.
         """
-        processed_examples = [
-            self.training_example_factory.from_format(ex, self.example_format)
-            for ex in examples
-        ]
-        ds = Dataset(processed_examples, self.all_fields)
-        self.fit(
-            ds,
-            model_kwargs=model_kwargs,
-            trainer_kwargs=trainer_kwargs,
-            feature_transformer=feature_transformer,
-            trainer=trainer,
-        )
+        pass
 
 
 def _filter_feature_fields(fields):
     feature_fields = {}
 
     def is_target(x):
-        return hasattr(x, "is_target") and getattr(x, "is_target")
+        pass
 
     for field_key, field in fields.items():
         if not field:

@@ -25,12 +25,4 @@ from .tabular_dataset import TabularDataset
 
 
 def list_builtin_datasets():
-    builtin_datasets = [
-        "CornellMovieDialogs",
-        "IMDB",
-        "SNLI",
-        "SNLISimple",
-        "SST",
-    ]
-
-    print(f"Built-in datasets: {builtin_datasets}")
+    pass

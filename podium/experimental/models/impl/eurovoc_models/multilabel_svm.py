@@ -226,11 +226,7 @@ class MultilabelSVM(AbstractSupervisedModel):
         RuntimeError
             If the model instance is not fitted.
         """
-        if self._models is None:
-            raise RuntimeError(
-                "Trying to get missing model indices on an unfitted model instance."
-            )
-        return self._missing_indexes
+        pass
 
     def reset(self, **kwargs):
         raise NotImplementedError("Reset not yet implemented for this model.")
@@ -250,7 +246,7 @@ def get_label_matrix(Y):
     -------
     np.array : matrix of labels for each example (number of examples, number of classes)
     """
-    return np.array(Y.eurovoc_labels, dtype=np.float32)
+    pass
 
 
 def train_multilabel_svm(
@@ -300,74 +296,4 @@ def train_multilabel_svm(
         If True, scores for classes with no positive instances in the test set are
         included in the general score.
     """
-    dataset = None
-    with open(dataset_path, "rb") as input_file:
-        dataset = dill.load(input_file)
-
-    vectorizer = TfIdfVectorizer()
-    vectorizer.fit(dataset, dataset.field_dict["text"])
-
-    outer_cv = KFold(n_splits=n_outer_splits, shuffle=True, random_state=0)
-
-    micro_P = []
-    micro_R = []
-    micro_F1 = []
-    macro_P = []
-    macro_R = []
-    macro_F1 = []
-
-    for train, test in outer_cv.split(dataset):
-        train_iter = Iterator(dataset=train, batch_size=len(train))
-        clf = MultilabelSVM()
-        for X, Y in train_iter:
-            X = vectorizer.transform(X.text)
-            Y = get_label_matrix(Y)
-
-            clf.fit(X, Y, parameter_grid=param_grid, cutoff=cutoff, n_jobs=n_jobs)
-
-        test_iter = Iterator(dataset=test, batch_size=len(test))
-        for X, Y in test_iter:
-            X = vectorizer.transform(X.text)
-            Y = get_label_matrix(Y)
-            prediction_dict = clf.predict(X)
-            Y_pred = prediction_dict[AbstractSupervisedModel.PREDICTION_KEY]
-
-            if not include_classes_with_no_train_examples:
-                Y_pred = np.delete(
-                    Y_pred, list(clf.get_indexes_of_missing_models()), axis=1
-                )
-                Y = np.delete(Y, list(clf.get_indexes_of_missing_models()), axis=1)
-
-            # deletes all zero columns (all labels which don't have any positive exaples
-            # in the current test set)
-            if not include_classes_with_no_test_examples:
-                cols = ~(Y == 0).all(axis=0)
-                Y = Y[:, cols]
-                Y_pred = Y_pred[:, cols]
-
-            micro_P.append(precision_score(Y, Y_pred, average="micro"))
-            micro_R.append(recall_score(Y, Y_pred, average="micro"))
-            micro_F1.append(f1_score(Y, Y_pred, average="micro"))
-
-            macro_P.append(precision_score(Y, Y_pred, average="macro"))
-            macro_R.append(recall_score(Y, Y_pred, average="macro"))
-            macro_F1.append(f1_score(Y, Y_pred, average="macro"))
-
-            if is_verbose:
-                print("Scores on test set:")
-                print("micro P", micro_P[-1])
-                print("micro R", micro_R[-1])
-                print("micro F1", micro_F1[-1])
-                print("macro P", macro_P[-1])
-                print("macro R", macro_R[-1])
-                print("macro F1", macro_F1[-1])
-
-    print("Average scores on test sets:")
-
-    print("average micro P", np.average(micro_P))
-    print("average micro R", np.average(micro_R))
-    print("average micro F1", np.average(micro_F1))
-
-    print("average macro P", np.average(macro_P))
-    print("average macro R", np.average(macro_R))
-    print("average macro F1", np.average(macro_F1))
+    pass

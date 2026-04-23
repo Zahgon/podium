@@ -50,21 +50,21 @@ class DatasetBase(ABC):
         """
         List containing all Examples.
         """
-        return self._get_examples()
+        pass
 
     @property
     def fields(self) -> Tuple[Field]:
         """
         List containing all fields of this dataset.
         """
-        return self._fields
+        pass
 
     @property
     def field_dict(self) -> Dict[str, Field]:
         """
         Dictionary mapping the Dataset's field names to the respective Fields.
         """
-        return self._field_dict
+        pass
 
     def __iter__(self) -> Iterator[Example]:
         """
@@ -103,8 +103,7 @@ class DatasetBase(ABC):
         if field_name in self.field_dict:
 
             def attr_generator(_dataset, _field_name):
-                for x in _dataset:
-                    yield x[_field_name]
+                pass
 
             return attr_generator(self, field_name)
 
@@ -120,8 +119,7 @@ class DatasetBase(ABC):
         Field or None
             The referenced `Field` or `None` if no `Field` with the given name exists.
         """
-
-        return self.field_dict.get(name, None)
+        pass
 
     def finalize_fields(self, *datasets: "DatasetBase") -> None:
         """
@@ -203,17 +201,7 @@ class DatasetBase(ABC):
                 values are lists of (raw, tokenized) data if `include_raw`
                 is set to `True` or tokenized data otherwise.
         """
-        dataset_as_dict = {}
-
-        for field in self.fields:
-            field_values = getattr(self, field.name)
-            if not include_raw:
-                # Strip raw data
-                _, field_values = zip(*field_values)
-
-            dataset_as_dict[field.name] = list(field_values)
-
-        return dataset_as_dict
+        pass
 
     def sorted(self, key: Callable[[Example], Any], reverse=False) -> "DatasetBase":
         """
@@ -235,13 +223,7 @@ class DatasetBase(ABC):
         DatasetBase
             A new DatasetBase instance with sorted Examples.
         """
-
-        def index_key(i):
-            return key(self[i])
-
-        indices = list(range(len(self)))
-        indices.sort(key=index_key, reverse=reverse)
-        return self[indices]
+        pass
 
     def filtered(self, predicate: Callable[[Example], bool]) -> "DatasetBase":
         """
@@ -260,8 +242,7 @@ class DatasetBase(ABC):
             A new DatasetBase instance containing only the Examples for which `predicate`
             returned True.
         """
-        indices = [i for i, example in enumerate(self) if predicate(example)]
-        return self[indices]
+        pass
 
     def shuffled(self) -> "DatasetBase":
         """
@@ -274,8 +255,7 @@ class DatasetBase(ABC):
             A new DatasetBase instance containing all Examples, but in shuffled
             order.
         """
-        shuffled_indices = np.random.permutation(len(self))
-        return self[shuffled_indices]
+        pass
 
     def __repr__(self):
         fields_str = ",\n".join(textwrap.indent(repr(f), " " * 4) for f in self.fields)
@@ -370,28 +350,7 @@ class DatasetBase(ABC):
         DataFrame
             Pandas dataframe containing all examples from this Dataset.
         """
-
-        # TODO add way to set dataframe index?
-
-        column_names = []
-        fields = self.fields
-
-        for field in fields:
-            column_names.append(field.name)
-            if include_raw:
-                column_names.append(field.name + "_raw")
-
-        def row_iterator():
-            for ex in self:
-                row = []
-                for field in fields:
-                    raw, tokenized = ex[field.name]
-                    row.append(tokenized)
-                    if include_raw:
-                        row.append(raw)
-                yield row
-
-        return pd.DataFrame(data=row_iterator(), columns=column_names)
+        pass
 
     def __getstate__(self):
         return self.__dict__.copy()
@@ -535,7 +494,7 @@ class Dataset(DatasetBase):
         return len(self._examples)
 
     def _get_examples(self) -> List[Example]:
-        return self._examples
+        pass
 
     def __iter__(self):
         """
@@ -560,18 +519,10 @@ class Dataset(DatasetBase):
         inplace : bool, default False
             if True, do operation inplace and return None
         """
-        filtered_examples = [ex for ex in self.examples if predicate(ex)]
-
-        if inplace:
-            self._examples = filtered_examples
-            return
-        else:
-            return Dataset(
-                examples=filtered_examples, fields=self.fields, sort_key=self.sort_key
-            )
+        pass
 
     def filtered(self, predicate: Callable[[Example], bool]) -> "Dataset":
-        return self.filter(predicate, inplace=False)
+        pass
 
     def split(
         self,
@@ -695,11 +646,7 @@ class Dataset(DatasetBase):
         difference when calling this class is that the speed of the first epoch
         will be consistent with each subsequent one.
         """
-        for example in self.examples:
-            for field in self.fields:
-                # Generate and cache the numericalized data
-                # the return value is ignored
-                field.get_numericalization_for_example(example)
+        pass
 
     def _dataset_copy_with_examples(
         self, examples: list, deep_copy: bool = False
@@ -738,11 +685,7 @@ class Dataset(DatasetBase):
         random_state : int
             The random seed used for shuffling.
         """
-
-        if random_state is not None:
-            random.seed(random_state)
-
-        random.shuffle(self.examples)
+        pass
 
     @staticmethod
     def from_dataset(dataset: DatasetBase) -> "Dataset":
@@ -759,7 +702,7 @@ class Dataset(DatasetBase):
         Dataset
             Dataset instance created from the passed DatasetBase instance.
         """
-        return Dataset(dataset.examples, dataset.fields)
+        pass
 
     @classmethod
     def from_pandas(
@@ -803,13 +746,7 @@ class Dataset(DatasetBase):
         Dataset
             Dataset containing data from the Dataframe
         """
-        examples = list(_pandas_to_examples(df, fields, index_field=index_field))
-        if isinstance(fields, dict):
-            fields = [index_field] + list(fields.values())
-        else:
-            fields = [index_field] + fields
-
-        return Dataset(examples, fields)
+        pass
 
 
 class DatasetConcatView(DatasetBase):
@@ -986,15 +923,10 @@ class DatasetConcatView(DatasetBase):
         return field_mapping
 
     def _get_examples(self) -> List[Example]:
-        return list(self)
+        pass
 
     def _reverse_field_name_mapping(self):
-        if self._reverse_field_name_mapping_dict is None:
-            self._reverse_field_name_mapping_dict = {
-                mapped_field.name: orig_fname
-                for orig_fname, mapped_field in self._field_mapping.items()
-            }
-        return self._reverse_field_name_mapping_dict
+        pass
 
     def _update_override_fields(self) -> None:
         """
@@ -1029,10 +961,7 @@ class DatasetConcatView(DatasetBase):
         Example
             An example mapped to the format of this view.
         """
-        new_example = Example()
-        for original_field_name, mapped_field in self._field_mapping.items():
-            new_example[mapped_field.name] = example[original_field_name]
-        return new_example
+        pass
 
     def _translate_index(self, index: int) -> Tuple[DatasetBase, int]:
         """
@@ -1050,19 +979,7 @@ class DatasetConcatView(DatasetBase):
             The dataset that contains the indexed example and its index in that
             dataset.
         """
-        if index >= len(self):
-            raise IndexError(f"Index {index} out of range. Length: {len(self)}")
-
-        if index < 0:
-            # correct for negative indexing
-            index %= len(self)
-
-        # Use binary search to determine the index of the containing dataset
-        dataset_index = bisect_right(self._cumulative_lengths, index)
-        offset = self._cumulative_lengths[dataset_index - 1] if dataset_index > 0 else 0
-        translated_index = index - offset
-        dataset = self._datasets[dataset_index]
-        return dataset, translated_index
+        pass
 
     @staticmethod
     def _get_intersection_field_names(datasets: List[DatasetBase]) -> List[str]:
@@ -1124,7 +1041,7 @@ class DatasetIndexedView(DatasetBase):
             yield self._dataset[i]
 
     def _get_examples(self) -> List[Example]:
-        return list(self)
+        pass
 
 
 class DatasetSlicedView(DatasetBase):
@@ -1203,7 +1120,7 @@ class DatasetSlicedView(DatasetBase):
             return create_view(self, item)
 
     def _get_examples(self) -> List[Example]:
-        return list(self)
+        pass
 
 
 def check_split_ratio(split_ratio):

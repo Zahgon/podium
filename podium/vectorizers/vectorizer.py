@@ -217,10 +217,7 @@ class VectorStorage(ABC):
         RuntimeError
             If vector storage is not initialized.
         """
-        if vocab is None:
-            # Retrieve all loaded vectors
-            vocab = list(self._vectors.keys())
-        return np.vstack([self.token_to_vector(token) for token in vocab])
+        pass
 
     def __repr__(self):
         attrs = {"size": len(self)}
@@ -270,38 +267,19 @@ class WordVectors(VectorStorage):
         return len(self._vectors)
 
     def load_all(self):
-        self._load_vectors()
+        pass
 
     def load_vocab(self, vocab):
-        if vocab is None:
-            raise ValueError("Cannot load vectors for vocab because given vocab is None.")
-        self._load_vectors(vocab=vocab)
-        return self.get_embedding_matrix(vocab)
+        pass
 
     def token_to_vector(self, token):
-        if not self._initialized:
-            raise RuntimeError(
-                "Vector storage is not initialized so it cannot"
-                " transform token to vector. Use load_all or "
-                " load_vocab function to initialize."
-            )
-        if token is None:
-            raise ValueError(
-                "User gave None token to be converted to vector"
-                ", but None is not a valid token."
-            )
-        if token not in self._vectors and self._default_vector_function is not None:
-            return self._default_vector_function(token, self._dim)
-        return self._vectors[token]
+        pass
 
     def _cache_vectors(self):
         """
         Method for caching loaded vectors to cache_dir.
         """
-        with open(self._cache_path, "wb") as cache_file:
-            for word in self._vectors:
-                vector_values_string = " ".join(map(str, self._vectors[word]))
-                cache_file.write(f"{word} {vector_values_string}\n".encode("utf-8"))
+        pass
 
     @staticmethod
     def _decode_word(word):
@@ -326,9 +304,7 @@ class WordVectors(VectorStorage):
         UnicodeDecodeError
             If given word cannot be decoded in unicode.
         """
-        assert isinstance(word, bytes)
-        decoded = word.decode("utf-8")
-        return decoded
+        pass
 
     def _load_vectors(self, vocab=None):
         """
@@ -351,74 +327,10 @@ class WordVectors(VectorStorage):
             If given path is not a valid path or if the line in vector storage
             cannot be casted to float.
         """
-        self._check_path()
-        curr_path = (
-            self._path
-            if self._cache_path is None or not os.path.exists(self._cache_path)
-            else self._cache_path
-        )
-
-        if vocab is not None and not isinstance(vocab, set):
-            vocab = set(vocab)
-
-        open_mode, split_delimiter = ("rb", b" ") if self._binary else ("r", " ")
-        with open(curr_path, open_mode, encoding=self._encoding) as vector_file:
-
-            vectors_loaded = 0
-            header_lines = 0
-            for line in vector_file:
-                stripped_line = line.rstrip()
-                if not stripped_line:
-                    raise RuntimeError(
-                        "Vectors file contains empty lines which is not supported."
-                    )
-
-                word, vector_entries_str = stripped_line.split(split_delimiter, 1)
-                vector_entry = np.fromstring(
-                    string=vector_entries_str, dtype=float, sep=" "
-                )
-                # will throw ValueError if vector_entries_str cannot be casted
-
-                if self._dim is None and len(vector_entry) > 1:
-                    self._dim = len(vector_entry)
-                elif len(vector_entry) == 1:
-                    header_lines += 1
-                    if header_lines > 1:
-                        raise RuntimeError(
-                            "Found more than one header line in vectors file."
-                        )
-                    continue  # probably a header, reference torch text
-                # second reference:
-                # https://radimrehurek.com/gensim/scripts/glove2word2vec.html
-                elif self._dim != len(vector_entry):
-                    raise RuntimeError(
-                        f"Vector for token {word} has {len(vector_entry)} "
-                        "dimensions, but previously read vectors have "
-                        f"{self._dim} dimensions. All "
-                        "vectors must have the same number of dimensions."
-                    )
-
-                if self._binary:
-                    word = self._decode_word(word)
-
-                if vocab is not None and word not in vocab:
-                    continue
-
-                self._vectors[word] = vector_entry
-                vectors_loaded += 1
-                if vectors_loaded == self._max_vectors:
-                    break
-
-            if self._cache_path is not None and not os.path.exists(self._cache_path):
-                self._cache_vectors()
-        self._initialized = True
+        pass
 
     def get_vector_dim(self):
-        if not self._initialized:
-            raise RuntimeError(
-                "Vector storage must be initialized to obtain vector dimenstion."
-            )
-        return self._dim
+        pass
 
     def _check_path(self):
         """
@@ -428,29 +340,4 @@ class WordVectors(VectorStorage):
         It enforces that both paths cannot be None and that not None path must
         exist unless if it is used for caching loaded vectors.
         """
-        if self._path is None and self._cache_path is None:
-            raise ValueError(
-                "Error in checking paths that are handed to "
-                "load vectors. Given vectors and cache paths "
-                "mustn't be both None."
-            )
-
-        if self._path is not None and not os.path.exists(self._path):
-            raise ValueError(
-                "Error in checking paths that are handed to "
-                "load vectors. Given vectors path doesn't"
-                " exist. If you want to use only cached path "
-                "set path to None."
-            )
-
-        if (
-            self._path is None
-            and self._cache_path is not None
-            and not os.path.exists(self._cache_path)
-        ):
-            raise ValueError(
-                "Error in checking paths that are handed to "
-                "load vectors. Given cache path doesn't exist."
-                " User needs to specify valid path or existing "
-                "cache path."
-            )
+        pass

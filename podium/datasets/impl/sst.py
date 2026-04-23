@@ -120,7 +120,7 @@ class SST(Dataset):
         label_to_string_map = _label_to_string_map(fine_grained=fine_grained)
 
         def label_trf(label):
-            return label_to_string_map[label]
+            pass
 
         examples = []
         with open(file=file_path, encoding="utf8") as fpr:
@@ -160,32 +160,7 @@ class SST(Dataset):
         (train_dataset, valid_dataset, test_dataset) : (Dataset, Dataset, Dataset)
             tuple containing train, valid and test dataset
         """
-        data_location = os.path.join(LargeResource.BASE_RESOURCE_DIR, SST.DATASET_DIR)
-        if fields is None:
-            fields = SST.get_default_fields()
-
-        train_dataset = SST(
-            file_path=os.path.join(data_location, SST.TRAIN_FILE),
-            fields=fields,
-            fine_grained=fine_grained,
-            subtrees=subtrees,
-        )
-
-        valid_dataset = SST(
-            file_path=os.path.join(data_location, SST.VALID_FILE),
-            fields=fields,
-            fine_grained=fine_grained,
-            subtrees=subtrees,
-        )
-
-        test_dataset = SST(
-            file_path=os.path.join(data_location, SST.TEST_FILE),
-            fields=fields,
-            fine_grained=fine_grained,
-            subtrees=subtrees,
-        )
-
-        return (train_dataset, valid_dataset, test_dataset)
+        pass
 
     @staticmethod
     def get_default_fields():
@@ -221,4 +196,4 @@ def _label_to_string_map(fine_grained):
 
 
 def _get_label_str(label, fine_grained):
-    return _label_to_string_map(fine_grained)[label]
+    pass

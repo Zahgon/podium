@@ -122,26 +122,7 @@ class SNLISimple(Dataset):
         (train_dataset, test_dataset, dev_dataset) : (Dataset, Dataset, Dataset)
             A tuple containing train, test and dev Datasets respectively.
         """
-        data_location = os.path.join(
-            LargeResource.BASE_RESOURCE_DIR, SNLISimple.DATASET_DIR
-        )
-
-        if not fields:
-            fields = SNLISimple.get_default_fields()
-
-        train_dataset = SNLISimple(
-            file_path=os.path.join(data_location, SNLISimple.TRAIN_FILE_NAME),
-            fields=fields,
-        )
-        test_dataset = SNLISimple(
-            file_path=os.path.join(data_location, SNLISimple.TEST_FILE_NAME),
-            fields=fields,
-        )
-        dev_dataset = SNLISimple(
-            file_path=os.path.join(data_location, SNLISimple.DEV_FILE_NAME), fields=fields
-        )
-
-        return train_dataset, test_dataset, dev_dataset
+        pass
 
     @staticmethod
     def get_default_fields():
@@ -262,9 +243,7 @@ class SNLI(SNLISimple):
 
     @staticmethod
     def get_train_test_dev_dataset(fields=None):
-        if fields is None:
-            fields = SNLI.get_default_fields()
-        return SNLISimple.get_train_test_dev_dataset(fields)
+        pass
 
     @staticmethod
     def get_default_fields():

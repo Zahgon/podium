@@ -32,7 +32,7 @@ class RNNEncoder(nn.Module):
         )
 
     def forward(self, input, hidden=None):
-        return self.rnn(input, hidden)
+        pass
 
 
 class Attention(nn.Module):
@@ -48,15 +48,7 @@ class Attention(nn.Module):
 
         # Here we assume q_dim == k_dim (dot product attention)
 
-        query = query.unsqueeze(1)  # [BxQ] -> [Bx1xQ]
-        keys = keys.transpose(0, 1).transpose(1, 2)  # [TxBxK] -> [BxKxT]
-        energy = torch.bmm(query, keys)  # [Bx1xQ]x[BxKxT] -> [Bx1xT]
-        energy = F.softmax(energy.mul_(self.scale), dim=2)  # scale, normalize
-
-        values = values.transpose(0, 1)  # [TxBxV] -> [BxTxV]
-        # [Bx1xT]x[BxTxV] -> [BxV]
-        linear_combination = torch.bmm(energy, values).squeeze(1)
-        return energy, linear_combination
+        pass
 
 
 class AttentionRNN(nn.Module):
@@ -89,17 +81,4 @@ class AttentionRNN(nn.Module):
         print(f"Total parameter size: {size}")
 
     def forward(self, input):
-        outputs, hidden = self.encoder(self.embedding(input))
-        if isinstance(hidden, tuple):  # LSTM
-            hidden = hidden[1]  # take the cell state
-
-        if self.encoder.bidirectional:  # need to concat the last 2 hidden layers
-            hidden = torch.cat([hidden[-1], hidden[-2]], dim=1)
-        else:
-            hidden = hidden[-1]
-
-        energy, linear_combination = self.attention(hidden, outputs, outputs)
-        logits = self.decoder(linear_combination)
-        return_dict = {"pred": logits, "attention_weights": energy}
-
-        return return_dict
+        pass

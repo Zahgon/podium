@@ -128,13 +128,7 @@ class HierarchicalDataset:
         -------
             Callable(raw_example, fields, depth) returning (example, raw_children).
         """
-
-        def default_dict_parser(raw_example, example_factory, depth):
-            example = example_factory.from_dict(raw_example)
-            children = raw_example.get(child_attribute_name, ())
-            return example, children
-
-        return default_dict_parser
+        pass
 
     def _load(self, root_examples):
         """
@@ -189,15 +183,7 @@ class HierarchicalDataset:
         return current_node
 
     def _node_iterator(self):
-        def flat_node_iterator(node):
-            yield node
-            for subnode in node.children:
-                for ex in flat_node_iterator(subnode):
-                    yield ex
-
-        for root_node in self._root_nodes:
-            for ex in flat_node_iterator(root_node):
-                yield ex
+        pass
 
     def flatten(self):
         """
@@ -209,8 +195,7 @@ class HierarchicalDataset:
         iterable
              iterable iterating through examples in the dataset.
         """
-        for node in self._node_iterator():
-            yield node.example
+        pass
 
     def as_flat_dataset(self):
         """
@@ -222,7 +207,7 @@ class HierarchicalDataset:
         Dataset
             a standard Dataset
         """
-        return Dataset(list(self.flatten()), self.field_dict)
+        pass
 
     @property
     def depth(self):
@@ -232,7 +217,7 @@ class HierarchicalDataset:
         int
             the maximum depth of a node in the hierarchy.
         """
-        return self._max_depth
+        pass
 
     def _get_node_by_index(self, index):
         """
@@ -253,48 +238,7 @@ class HierarchicalDataset:
         IndexError
             If the index is out of bounds.
         """
-        if index < 0 or index >= len(self):
-            raise IndexError(
-                f"Index {index} out of bounds. Must be within [0, len(dataset) - 1]"
-            )
-
-        def get_item(nodes, index):
-            """
-            Right bisect binary search.
-
-            Parameters
-            ----------
-            nodes : list(Node)
-                Nodes to be searched.
-
-            index : int
-                index of the node to fetch.
-
-            Returns
-            -------
-            Node
-                the node with the provided index.
-            """
-            start = 0
-            end = len(nodes)
-
-            while start < end:
-                middle = (start + end) // 2
-                middle_index = nodes[middle].index
-
-                if index < middle_index:
-                    end = middle
-
-                else:
-                    start = middle + 1
-
-            if nodes[start - 1].index == index:
-                return nodes[start - 1]
-
-            else:
-                return get_item(nodes[start - 1].children, index)
-
-        return get_item(self._root_nodes, index)
+        pass
 
     @staticmethod
     def _get_node_context(node, levels=None):
@@ -314,38 +258,7 @@ class HierarchicalDataset:
         Iterator(Node)
             an Iterator iterating through the context of the passed node
         """
-        levels = float("Inf") if levels is None else levels
-        if levels < 0:
-            raise ValueError(
-                "Number of context levels must be greater or equal to 0. "
-                f"Passed value: {levels}"
-            )
-
-        parent = node
-        while parent.parent is not None and levels >= 0:
-            parent = parent.parent
-            levels -= 1
-
-        def context_iterator(start_node, finish_node):
-            if start_node is finish_node:
-                return
-
-            yield start_node.example
-
-            children = start_node.children
-            i = 0
-            while True:
-                if i == len(children) - 1 or children[i + 1].index > finish_node.index:
-                    for sub_child in context_iterator(children[i], finish_node):
-                        yield sub_child
-
-                    return
-
-                else:
-                    yield children[i].example
-                    i += 1
-
-        return context_iterator(parent, node)
+        pass
 
     def get_context(self, index, levels=None):
         """
@@ -371,8 +284,7 @@ class HierarchicalDataset:
         ------
             If levels is less than 0.
         """
-        node = self._get_node_by_index(index)
-        return HierarchicalDataset._get_node_context(node, levels)
+        pass
 
     def __len__(self):
         return self._size

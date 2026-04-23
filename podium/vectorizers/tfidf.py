@@ -105,7 +105,7 @@ class CountVectorizer:
         data : array like
             numericalized tokens array
         """
-        return data
+        pass
 
     def _get_example_values(self, example, field):
         """
@@ -126,8 +126,7 @@ class CountVectorizer:
         values : array like
             numericalized tokens array
         """
-        values = field.get_numericalization_for_example(example)
-        return values
+        pass
 
     def _check_fitted(self):
         """

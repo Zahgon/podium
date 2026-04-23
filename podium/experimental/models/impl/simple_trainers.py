@@ -45,8 +45,4 @@ class SimpleTrainer(AbstractTrainer):
         kwargs : dict
             training parameters
         """
-        if self.MAX_EPOCH_KEY not in kwargs:
-            raise ValueError(
-                f"Missing training parameter: {self.MAX_EPOCH_KEY} "
-                "(used for determining stop criterion)"
-            )
+        pass

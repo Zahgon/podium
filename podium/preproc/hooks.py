@@ -48,13 +48,11 @@ class HookType(Enum):
 
 
 def pretokenize_hook(hook):
-    hook.__hook_type__ = HookType.PRETOKENIZE
-    return hook
+    pass
 
 
 def posttokenize_hook(hook):
-    hook.__hook_type__ = HookType.POSTTOKENIZE
-    return hook
+    pass
 
 
 def as_posttokenize_hook(hook):
@@ -73,7 +71,7 @@ def as_posttokenize_hook(hook):
 
             @posttokenize_hook
             def posttokenize_hook_(raw, tokenized):
-                return raw, [hook(token) for token in tokenized]
+                pass
 
             return posttokenize_hook_
         else:
@@ -124,7 +122,7 @@ def truecase(oov: str = "title") -> Callable[[str], str]:
 
     @pretokenize_hook
     def _truecase_hook(raw):
-        return truecase_.get_true_case(raw, out_of_vocabulary_token_option=oov)
+        pass
 
     return _truecase_hook
 
@@ -159,9 +157,7 @@ def remove_stopwords(
 
     @posttokenize_hook
     def _remove_hook(raw, tokenized):
-        tokenized = [token for token in tokenized if token not in stop_words]
-
-        return raw, tokenized
+        pass
 
     return _remove_hook
 
@@ -557,7 +553,7 @@ class SpacyLemmatizer:
                 lemmatizer.lookups.remove_table("lemma_lookup")
 
             def lemmatize(tokenized):
-                return [lemmatizer.lookup(token) for token in tokenized]
+                pass
 
         else:
             lemmatizer = Lemmatizer(nlp.vocab, None, mode=mode)
@@ -576,7 +572,7 @@ class SpacyLemmatizer:
             nlp.tokenizer = tokenizer
 
             def lemmatize(tokenized):
-                return [token.lemma_ for token in lemmatizer(nlp(tokenized))]
+                pass
 
         self._lemmatize = lemmatize
 

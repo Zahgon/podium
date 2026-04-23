@@ -24,7 +24,7 @@ except ImportError:
 
 
 def _identity(x):
-    return x
+    pass
 
 
 def _convert_feature(name: str, feature: datasets.features.FeatureType) -> Field:
@@ -174,10 +174,10 @@ class HFDatasetConverter(DatasetBase):
 
     @property
     def dataset(self):
-        return self._dataset
+        pass
 
     def _get_examples(self):
-        yield from self
+        pass
 
     def __getitem__(self, i):
         raw_examples = self.dataset[i]
@@ -235,7 +235,7 @@ class HFDatasetConverter(DatasetBase):
         podium.Dataset
             podium.Dataset instance.
         """
-        return Dataset(list(self), self.fields)
+        pass
 
     @staticmethod
     def from_dataset_dict(
@@ -269,14 +269,4 @@ class HFDatasetConverter(DatasetBase):
         TypeError
             If the given argument is not a dictionary.
         """
-        if not isinstance(dataset_dict, dict):
-            raise TypeError(
-                "Incorrect argument type. Expected dict, "
-                f"but got {type(dataset_dict).__name__}"
-            )
-
-        def cast(dataset):
-            dataset = HFDatasetConverter(dataset, fields)
-            return dataset.as_dataset() if cast_to_podium else dataset
-
-        return {name: cast(dataset) for name, dataset in dataset_dict.items()}
+        pass

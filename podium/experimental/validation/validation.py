@@ -238,11 +238,7 @@ def k_fold_classification_metrics(
         )
 
     def scorer(y_true, y_pred):
-        accuracy = accuracy_score(y_true, y_pred)
-        precision, recall, f1, _ = precision_recall_fscore_support(
-            y_true, y_pred, labels=labels, pos_label=pos_label, average=average, beta=beta
-        )
-        return np.array([accuracy, precision, recall, f1])
+        pass
 
     results = kfold_scores(experiment, dataset, n_splits, scorer, shuffle, random_state)
 

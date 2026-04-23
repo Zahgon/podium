@@ -199,19 +199,7 @@ class CornellMovieDialogsLoader:
             titles, conversations, lines, characters and script urls.
             Fields for every type are defined in class constants.
         """
-        titles = self.load_titles()
-        conversations = self.load_conversations()
-        lines = self.load_lines()
-        characters = self.load_characters()
-        url = self.load_urls()
-
-        return CornellMovieDialogsNamedTuple(
-            titles=titles,
-            conversations=conversations,
-            lines=lines,
-            characters=characters,
-            url=url,
-        )
+        pass
 
     @staticmethod
     def _load_file(file_name, fields, columns_hooks=None):
@@ -229,73 +217,34 @@ class CornellMovieDialogsLoader:
             functions that will be called on columns
             variable represents dictionary that maps column name to a function
         """
-        data_frame = pd.read_csv(
-            filepath_or_buffer=os.path.join(
-                LargeResource.BASE_RESOURCE_DIR,
-                CornellMovieDialogsLoader.NAME,
-                CornellMovieDialogsLoader.DATA_FOLDER_NAME,
-                file_name,
-            ),
-            sep=re.escape(CornellMovieDialogsLoader.DELIMITER),
-            encoding=CornellMovieDialogsLoader.ENCODING,
-            header=None,
-            names=fields,
-            engine="python",
-        )
-        if columns_hooks is not None:
-            for column_name in columns_hooks:
-                data_frame[column_name] = data_frame[column_name].apply(
-                    columns_hooks[column_name]
-                )
-        return data_frame.to_dict(orient="list")
+        pass
 
     def load_titles(self):
         """
         Method loads file containing movie titles.
         """
-        column_hooks = {}
-        column_hooks["genres"] = lambda s: s.strip("[]''").split("', '")
-        return self._load_file(
-            file_name=CornellMovieDialogsLoader.TITLE_FILENAME,
-            fields=CornellMovieDialogsLoader.TITLE_FIELDS,
-            columns_hooks=column_hooks,
-        )
+        pass
 
     def load_conversations(self):
         """
         Method loads file containing movie conversations.
         """
-        column_hooks = {}
-        column_hooks["utteranceIDs"] = lambda s: s.strip("[]''").split("', '")
-        return self._load_file(
-            file_name=CornellMovieDialogsLoader.CONVERSATIONS_FILENAME,
-            fields=CornellMovieDialogsLoader.CONVERSATIONS_FIELDS,
-            columns_hooks=column_hooks,
-        )
+        pass
 
     def load_lines(self):
         """
         Method loads file containing movie lines.
         """
-        return self._load_file(
-            file_name=CornellMovieDialogsLoader.LINES_FILENAME,
-            fields=CornellMovieDialogsLoader.LINES_FIELDS,
-        )
+        pass
 
     def load_characters(self):
         """
         Method loads file containing movie characters.
         """
-        return self._load_file(
-            file_name=CornellMovieDialogsLoader.CHARACTERS_FILENAME,
-            fields=CornellMovieDialogsLoader.CHARACTERS_FIELDS,
-        )
+        pass
 
     def load_urls(self):
         """
         Method loads file containing movie script urls.
         """
-        return self._load_file(
-            file_name=CornellMovieDialogsLoader.URL_FILENAME,
-            fields=CornellMovieDialogsLoader.URL_FIELDS,
-        )
+        pass

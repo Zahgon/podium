@@ -32,18 +32,13 @@ class _PretokenizationPipeline:
         self.hooks.append(hook)
 
     def process(self, raw):
-        processed = raw
-
-        for hook in self.hooks:
-            processed = hook(processed)
-
-        return processed
+        pass
 
     def __call__(self, raw):
         return self.process(raw)
 
     def clear(self):
-        self.hooks.clear()
+        pass
 
 
 class _PosttokenizationPipeline:
@@ -59,21 +54,13 @@ class _PosttokenizationPipeline:
         self.hooks.append(hook)
 
     def process(self, raw, tokenized):
-        processed_raw, processed_tokenized = raw, tokenized
-
-        for hook in self.hooks:
-            processed_raw, processed_tokenized = hook(processed_raw, processed_tokenized)
-
-        if isinstance(processed_tokenized, Iterator):
-            processed_tokenized = list(processed_tokenized)
-
-        return processed_raw, processed_tokenized
+        pass
 
     def __call__(self, raw, tokenized):
         return self.process(raw, tokenized)
 
     def clear(self):
-        self.hooks.clear()
+        pass
 
 
 class Field:
@@ -286,7 +273,7 @@ class Field:
         """
         The name of this field.
         """
-        return self._name
+        pass
 
     @property
     def eager(self):
@@ -300,7 +287,7 @@ class Field:
             Whether this field has a Vocab and whether that Vocab is
             marked as eager
         """
-        return self.vocab is not None and self.vocab.eager
+        pass
 
     @property
     def vocab(self):
@@ -316,7 +303,7 @@ class Field:
 
     @property
     def disable_numericalize_caching(self):
-        return self._disable_numericalize_caching
+        pass
 
     @property
     def use_vocab(self):
@@ -328,16 +315,15 @@ class Field:
         bool
             Whether the field uses a vocab or not.
         """
-
-        return self.vocab is not None
+        pass
 
     @property
     def is_target(self):
-        return self._is_target
+        pass
 
     @property
     def include_lengths(self):
-        return self._include_lengths
+        pass
 
     def add_pretokenize_hook(self, hook: PretokenizationHookType):
         """
@@ -399,13 +385,13 @@ class Field:
         """
         Remove all the pre-tokenization hooks that were added to the Field.
         """
-        self._pretokenize_pipeline.clear()
+        pass
 
     def remove_posttokenize_hooks(self):
         """
         Remove all the post-tokenization hooks that were added to the Field.
         """
-        self._posttokenize_pipeline.clear()
+        pass
 
     def _run_pretokenization_hooks(self, data: Any) -> Any:
         """
@@ -518,7 +504,7 @@ class Field:
             Whether the field's Vocab vas finalized. If the field has no
             vocab, returns True.
         """
-        return True if self.vocab is None else self.vocab.is_finalized
+        pass
 
     def finalize(self):
         """
@@ -581,10 +567,7 @@ class Field:
         ValueError
             If missing data is not allowed in this field.
         """
-        if not self._allow_missing_data:
-            raise ValueError(f"Missing data not allowed in field {self.name}")
-
-        return self._missing_data_token
+        pass
 
     def numericalize(
         self, data: Tuple[Optional[Any], Optional[Union[Any, List[str]]]]
@@ -612,25 +595,7 @@ class Field:
         ValueError
             If data is None and missing data is not allowed in this field.
         """
-        _, tokenized = data
-
-        if tokenized is None:
-            if not self._allow_missing_data:
-                raise ValueError(f"Missing value found in field {self.name}.")
-
-            else:
-                return None
-
-        if self._numericalizer is None:
-            # data can not be numericalized, return tokenized as-is
-            return tokenized
-
-        tokens = tokenized if isinstance(tokenized, (list, tuple)) else [tokenized]
-
-        if self.use_vocab:
-            return self.vocab.numericalize(tokens)
-        else:
-            return np.array([self._numericalizer(t) for t in tokens])
+        pass
 
     def _pad_to_length(
         self,
@@ -673,45 +638,7 @@ class Field:
             If the field doesn't use a vocab and no custom pad symbol was
             given.
         """
-        if array is None:
-            return np.full(shape=length, fill_value=self.get_default_value())
-
-        if isinstance(array, (int, float)):
-            array = np.array([array])
-
-        if len(array) > length:
-            # truncating
-
-            if truncate_left:
-                array = array[len(array) - length :]
-            else:
-                array = array[:length]
-
-        elif len(array) < length:
-            # padding
-
-            if custom_pad_symbol is not None:
-                pad_symbol = custom_pad_symbol
-
-            elif self.use_vocab:
-                pad_symbol = self.vocab.get_padding_index()
-
-            else:
-                pad_symbol = self._padding_token
-
-            if pad_symbol is None:
-                raise ValueError(
-                    "Must provide a custom pad symbol if the field has no vocab."
-                )
-
-            diff = length - len(array)
-
-            if pad_left:
-                array = np.pad(array, (diff, 0), "constant", constant_values=pad_symbol)
-            else:
-                array = np.pad(array, (0, diff), "constant", constant_values=pad_symbol)
-
-        return array
+        pass
 
     def get_numericalization_for_example(
         self, example, cache: bool = True
@@ -736,20 +663,7 @@ class Field:
         Union[numpy.ndarray, Any]
             The numericalized data.
         """
-        cache_field_name = f"{self.name}_"
-        numericalization = example.get(cache_field_name)
-
-        # Check if this concrete field can be cached.
-
-        cache = cache and not self.disable_numericalize_caching
-
-        if numericalization is None:
-            example_data = example[self.name]
-            numericalization = self.numericalize(example_data)
-            if cache:
-                example[cache_field_name] = numericalization
-
-        return numericalization
+        pass
 
     def __getstate__(self):
         """
@@ -906,7 +820,7 @@ class MultioutputField:
         field : Field
             Field to add to output fields.
         """
-        self._output_fields.append(field)
+        pass
 
     def preprocess(self, data: Any) -> Iterable[Tuple[str, Tuple[Optional[Any], Any]]]:
         """
@@ -950,7 +864,7 @@ class MultioutputField:
         Remove all the pre-tokenization hooks that were added to the
         MultioutputField.
         """
-        self._pretokenization_pipeline.clear()
+        pass
 
     def __repr__(self):
         fields_str = ",\n".join(
@@ -1241,12 +1155,7 @@ class MultilabelField(Field):
         ValueError
             If data is None and missing data is not allowed in this field.
         """
-        active_classes = super(MultilabelField, self).numericalize(data)
-
-        multihot = np.zeros(shape=self._num_of_classes, dtype=np.int)
-        if len(active_classes) > 0:
-            multihot[active_classes] = 1
-        return multihot
+        pass
 
 
 def unpack_fields(fields):
